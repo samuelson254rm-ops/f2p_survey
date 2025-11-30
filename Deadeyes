@@ -1,0 +1,55 @@
+from flask import Flask, render_template_string, request
+
+app = Flask(__name__)
+
+@app.route("/", methods=["GET", "POST"])
+def survey():
+    positions = {
+        'A': 'On Duty R5',
+        'B': 'Commanders',
+        'C': 'ActiveElite',
+        'D': 'Activepros',
+        'E': 'Bootcamper'
+    }
+
+    mayor = {
+        'A': 'Hideaway',
+        'B': 'Gulag',
+        'C': 'Unspoken',
+        'D': 'Rabbit Startover',
+        'E': 'Dukey79'
+    }
+
+    if request.method == "POST":
+        name = request.form.get("name")
+        position = request.form.get("position")
+        mayor_choice = request.form.get("mayor")
+
+        return f"""
+        <h2>Thank you {name} 🪽🧙‍♂</h2>
+        <p>You chose position: {positions.get(position)}</p>
+        <p>You think {mayor.get(mayor_choice)} is best suited for mayor.</p>
+        <p>Your responses have been recorded 🫡🪽🧙‍♂</p>
+        """
+
+    return render_template_string("""
+        <form method="post">
+            <label>Enter your name:</label>
+            <input type="text" name="name" required><br><br>
+
+            <label>What is your position in F2P?</label><br>
+            {% for key, value in positions.items() %}
+                <input type="radio" name="position" value="{{key}}" required> {{value}}<br>
+            {% endfor %}<br>
+
+            <label>Who do you think is best suited for mayor?</label><br>
+            {% for key, value in mayor.items() %}
+                <input type="radio" name="mayor" value="{{key}}" required> {{value}}<br>
+            {% endfor %}<br>
+
+            <input type="submit" value="Submit">
+        </form>
+    """, positions=positions, mayor=mayor)
+
+if __name__ == "__main__":
+    app.run(debug=True)
